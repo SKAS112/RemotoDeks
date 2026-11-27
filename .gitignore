@@ -1,0 +1,29 @@
+# Compilación
+/target
+# El programa listo para usar (lo genera compilar.ps1)
+/dist
+
+# Binarios generados para desplegar (se regeneran con cargo build --target ...)
+/deploy/oracle/remotodeks-relay
+
+# Configuración y temporales locales de Claude Code (permisos y bloqueos de esta PC)
+/.claude/
+
+# Secretos y datos de una instalación concreta: NUNCA al repositorio
+relay.txt
+relay-key.txt
+relay-server.txt
+relay-ids.txt
+direct.on
+*.log
+equipos.dat
+*.pem
+*.key
+.env
+
+# Editor y sistema
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini

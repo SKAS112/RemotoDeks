@@ -1,0 +1,75 @@
+[package]
+name = "remotodeks"
+version = "0.2.0"
+edition = "2021"
+description = "Escritorio remoto propio para Windows: un solo .exe, canal cifrado y servidor intermedio propio"
+license = "MIT"
+readme = "README.md"
+keywords = ["escritorio-remoto", "remote-desktop", "windows", "egui"]
+categories = ["network-programming"]
+
+[[bin]]
+name = "remotodeks"
+path = "src/main.rs"
+
+# Servidor intermedio para Linux (sin interfaz). Sus pruebas ya corren dentro de `remotodeks`.
+[[bin]]
+name = "remotodeks-relay"
+path = "src/bin/relay_server.rs"
+test = false
+
+[dependencies]
+chacha20poly1305 = "0.10"
+getrandom = "0.2"
+hkdf = "0.12"
+hmac = "0.12"
+lz4_flex = "0.11"
+sha2 = "0.10"
+spake2 = "0.4"
+
+
+[target.'cfg(windows)'.dependencies]
+# Interfaz: Rust puro, queda dentro del .exe. Dibuja con Direct3D 12 (wgpu) y,
+# si la PC no lo soporta (VM, driver básico), con OpenGL (glow).
+eframe = { version = "=0.31.1", features = ["wgpu"] }
+egui-phosphor = "=0.9.0"
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Networking_WinHttp",
+    # Equipos de confianza: secretos guardados con DPAPI (CryptProtectData, ámbito de usuario).
+    "Win32_Security_Cryptography",
+    "Win32_System_Console",
+    # "Abrir RemotoDeks al iniciar Windows" (HKCU\...\Run), solo si la persona lo marca.
+    "Win32_System_Registry",
+    # Portapapeles de texto compartido (OpenClipboard, GlobalAlloc).
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_Power",
+    # "Bloquear la PC" desde el visor (LockWorkStation).
+    "Win32_System_Shutdown",
+    # Saber si Windows está en una pantalla protegida (bloqueo, UAC): OpenInputDesktop.
+    "Win32_System_StationsAndDesktops",
+    "Win32_System_LibraryLoader",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+# Solo pruebas: la misma winit que usa eframe (versión fijada igual), para comprobar con un
+# bucle de eventos real qué registra en raw input. No entra en el .exe.
+[target.'cfg(windows)'.dev-dependencies]
+winit = { version = "=0.30.13", default-features = false }
+
+[profile.release]
+# Sin UPX ni compresores: provocan falsos positivos en antivirus de oficina.
+lto = "thin"
+codegen-units = 4
+strip = "symbols"

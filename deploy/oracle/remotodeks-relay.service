@@ -1,0 +1,50 @@
+[Unit]
+Description=RemotoDeks - servidor intermedio
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Usuario del sistema sin acceso a nada más: si alguien encontrara un fallo en el servidor,
+# solo llegaría a una cuenta sin permisos, sin shell y sin archivos.
+User=remotodeks
+Group=remotodeks
+ExecStart=/opt/remotodeks/remotodeks-relay --port @PUERTO@ --home /var/lib/remotodeks-relay
+Restart=always
+RestartSec=3
+
+# Carpeta de datos (la clave del servidor): la crea systemd, solo legible por el servicio.
+StateDirectory=remotodeks-relay
+StateDirectoryMode=0700
+UMask=0077
+
+# Endurecimiento: el servicio no puede subir de privilegios, no ve /home ni /tmp de nadie,
+# no escribe fuera de su carpeta, solo habla por red IPv4/IPv6 y no tiene ninguna capacidad
+# especial (el puerto es mayor que 1024, no necesita ninguna).
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+# Tope de recursos: aunque lo ataquen, no puede agotar la máquina.
+LimitNOFILE=4096
+TasksMax=600
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target

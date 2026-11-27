@@ -1,0 +1,4 @@
+# El runtime de C (vcruntime140.dll) va dentro del .exe: en un Windows recién instalado
+# puede no estar el "Visual C++ Redistributable" y el programa ni siquiera abriría.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
